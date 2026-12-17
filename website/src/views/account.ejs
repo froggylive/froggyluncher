@@ -1,0 +1,64 @@
+<%- include('partials/head') %>
+<div class="page-head">
+  <div><div class="eyebrow">ACCOUNT</div><h1>FROGGY Account</h1><p class="muted">Manage your profile, Discord link, and launcher connection.</p></div>
+</div>
+<% if (error) { %><div class="notice error"><%= error %></div><% } %>
+<% if (success) { %><div class="notice ok"><%= success %></div><% } %>
+<div class="grid">
+  <section class="card">
+    <h3>Profile</h3>
+    <div class="profile-row">
+      <div class="avatar">
+        <% if (user.discord && user.discord.avatar) { %><img src="<%= user.discord.avatar %>" alt="avatar"/><% } else { %><span><%= user.displayName.slice(0,1).toUpperCase() %></span><% } %>
+      </div>
+      <div>
+        <div class="strong"><%= user.displayName %></div>
+        <div class="muted"><%= user.email %></div>
+        <div class="muted">Role: <%= user.role %></div>
+      </div>
+    </div>
+    <form method="post" action="/account/profile" class="form" style="margin-top:16px">
+      <input type="hidden" name="_csrf" value="<%= csrf %>"/>
+      <label>FROGGY display name<input class="input" name="displayName" value="<%= user.displayName %>" minlength="2" maxlength="32" required /></label>
+      <button class="btn" type="submit">Save Profile</button>
+    </form>
+  </section>
+
+  <section class="card">
+    <h3>Discord</h3>
+    <% if (user.discord) { %>
+      <p><span class="badge">CONNECTED</span></p>
+      <p class="strong"><%= user.discord.username %></p>
+      <p class="muted">Discord ID: <%= user.discord.id %></p>
+      <div class="actions">
+        <a class="btn" href="/auth/discord">Reconnect</a>
+        <form method="post" action="/auth/discord/unlink" class="inline"><input type="hidden" name="_csrf" value="<%= csrf %>"/><button class="btn" type="submit">Disconnect</button></form>
+      </div>
+    <% } else { %>
+      <p><span class="badge muted-badge">NOT CONNECTED</span></p>
+      <p class="muted">Connect your Discord account using official Discord OAuth2. No Discord password is ever requested.</p>
+      <% if (discordConfigured) { %>
+        <a class="btn btn-primary" href="/auth/discord">Connect Discord</a>
+      <% } else { %>
+        <div class="notice error">Discord OAuth is not configured on the server. Set DISCORD_CLIENT_ID, DISCORD_CLIENT_SECRET, and DISCORD_REDIRECT_URI.</div>
+      <% } %>
+    <% } %>
+  </section>
+
+  <section class="card">
+    <h3>Launcher</h3>
+    <p class="muted">Connect the FROGGY desktop launcher by generating a one-time code.</p>
+    <a class="btn" href="/connect-launcher">Open Launcher Connection</a>
+  </section>
+
+  <section class="card">
+    <h3>Account Status</h3>
+    <div class="status-list">
+      <div><span class="muted">FROGGY account</span><span class="badge">ACTIVE</span></div>
+      <div><span class="muted">Discord</span><span class="badge <%= user.discord ? '' : 'muted-badge' %>"><%= user.discord ? 'CONNECTED' : 'NOT CONNECTED' %></span></div>
+      <div><span class="muted">Microsoft (launcher)</span><span class="badge muted-badge">MANAGED IN LAUNCHER</span></div>
+      <div><span class="muted">Offline profile (launcher)</span><span class="badge muted-badge">LOCAL ONLY</span></div>
+    </div>
+  </section>
+</div>
+<%- include('partials/foot') %>
