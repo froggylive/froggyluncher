@@ -1,0 +1,21 @@
+<%- include('partials/head') %>
+<section class="hero card">
+  <div class="eyebrow">FROGGY ECOSYSTEM</div>
+  <h1>FROGGY Account & Discord Connection</h1>
+  <p class="muted">Manage your FROGGY profile, connect Discord securely with official OAuth2, and link your account to the FROGGY Launcher.</p>
+  <div class="actions">
+    <% if (!user) { %>
+      <a class="btn btn-primary" href="/register">Create FROGGY Account</a>
+      <a class="btn" href="/login">Sign In</a>
+    <% } else { %>
+      <a class="btn btn-primary" href="/account">Open Account</a>
+      <a class="btn" href="/connect-launcher">Connect Launcher</a>
+    <% } %>
+  </div>
+</section>
+<div class="grid">
+  <div class="card"><h3>Official Discord OAuth2</h3><p class="muted">Connect Discord through the official OAuth2 flow. FROGGY never asks for your Discord password.</p></div>
+  <div class="card"><h3>Launcher Sync</h3><p class="muted">Generate a secure one-time code and link your desktop launcher to your FROGGY profile.</p></div>
+  <div class="card"><h3>Secure by Design</h3><p class="muted">Server-side sessions, hashed passwords, CSRF protection, and secrets kept in environment variables.</p></div>
+</div>
+<%- include('partials/foot') %>
