@@ -1,0 +1,120 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  id-token: write
+  attestations: write
+
+jobs:
+  build-release:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Tests
+        run: node scripts/test-rules.mjs
+
+      - name: Build
+        run: npm run build
+
+      - name: Package Windows installer
+        run: npm run package:win
+
+      - name: Generate SHA256 checksums
+        shell: pwsh
+        run: |
+          $files = Get-ChildItem -File release | Where-Object { $_.Name -match '\.(exe|msi|zip|AppImage|deb|dmg)$' }
+          if (-not $files) { throw "No release artifacts found" }
+          $lines = foreach ($f in $files) { "$((Get-FileHash $f.FullName -Algorithm SHA256).Hash.ToLower())  $($f.Name)" }
+          $lines | Set-Content -Path release/SHA256SUMS.txt -Encoding ASCII
+          Get-Content release/SHA256SUMS.txt
+
+      - name: Generate SBOM (SPDX JSON)
+        uses: anchore/sbom-action@v0
+        with:
+          path: .
+          output-file: release/sbom.spdx.json
+
+      - name: Generate build provenance attestation
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: |
+            release/*.exe
+            release/SHA256SUMS.txt
+            release/sbom.spdx.json
+
+      # Optional: VirusTotal scan (only when VT_API_KEY secret is configured).
+      # This uploads the installer to VirusTotal for analysis. Do NOT enable unless you
+      # understand and accept VirusTotal's terms and that uploaded files may be shared.
+      - name: VirusTotal scan (optional)
+        if: ${{ env.VT_API_KEY != '' }}
+        id: vt
+        env:
+          VT_API_KEY: ${{ secrets.VT_API_KEY }}
+        uses: crazy-max/ghaction-virustotal@v4
+        with:
+          vt_api_key: ${{ secrets.VT_API_KEY }}
+          files: |
+            release/FROGGY-Setup-*.exe
+
+      - name: Write scan report placeholder
+        shell: pwsh
+        run: |
+          $date = Get-Date -Format "yyyy-MM-ddTHH:mm:ssZ"
+          $vt = "${{ steps.vt.outputs.analysis || '' }}"
+          @(
+            "# FROGGY Release Scan Report",
+            "",
+            "- Date (UTC): $date",
+            "- Workflow: ${{ github.workflow }}",
+            "- Commit: ${{ github.sha }}",
+            "- VirusTotal: $(if ($vt) { $vt } else { 'Not configured or not available. Manual review required before claiming scan status.' })",
+            "",
+            "## Important",
+            "- A scan report with no detections does NOT guarantee the installer is malware-free.",
+            "- If any engine reports a serious/high-confidence detection, halt publication and perform manual review.",
+            "- Only publish artifacts built from this repository by GitHub Actions."
+          ) | Set-Content -Path release/SCAN-REPORT.md -Encoding UTF8
+
+      - name: Upload workflow artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: froggy-windows-release
+          path: |
+            release/*.exe
+            release/SHA256SUMS.txt
+            release/sbom.spdx.json
+            release/SCAN-REPORT.md
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        if: startsWith(github.ref, 'refs/tags/')
+        with:
+          draft: true
+          generate_release_notes: true
+          files: |
+            release/*.exe
+            release/SHA256SUMS.txt
+            release/sbom.spdx.json
+            release/SCAN-REPORT.md
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
