@@ -1,0 +1,23 @@
+<%- include('partials/head') %>
+<div class="card auth-card" style="max-width:720px">
+  <div class="eyebrow">LAUNCHER</div>
+  <h1>Connect FROGGY Launcher</h1>
+  <p class="muted">Signed in as <strong><%= user.displayName %></strong> (<%= user.email %>). Generate a one-time code and enter it in the FROGGY Launcher (when launcher code-exchange UI is configured) or use this page as the website-side link flow.</p>
+  <% if (error) { %><div class="notice error"><%= error %></div><% } %>
+  <form method="post" action="/connect-launcher/code" class="form">
+    <input type="hidden" name="_csrf" value="<%= csrf %>"/>
+    <button class="btn btn-primary" type="submit">Generate One-Time Code</button>
+  </form>
+  <% if (launcherCode) { %>
+    <div class="notice ok" style="margin-top:16px">
+      <div><strong>Launcher code (expires in <%= launcherCode.expiresInMinutes %> minutes):</strong></div>
+      <div style="font-size:22px; font-weight:800; letter-spacing:1px; margin-top:8px; word-break:break-all"><%= launcherCode.code %></div>
+      <div class="muted" style="margin-top:8px">This code is one-time use. Do not share it. The launcher exchanges it for a secure session token.</div>
+    </div>
+  <% } %>
+  <div class="notice" style="margin-top:16px">
+    <strong>How it works</strong>
+    <div class="muted" style="margin-top:6px">The launcher opens this page. After you sign in, generate a code. The launcher can exchange it via <code>POST /api/launcher/exchange</code> and then fetch your profile via <code>GET /api/launcher/me</code> with a Bearer token. Tokens are server-side sessions and can be revoked.</div>
+  </div>
+</div>
+<%- include('partials/foot') %>
