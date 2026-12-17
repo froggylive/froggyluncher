@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "id": "froggy_integration",
+  "version": "0.1.0",
+  "name": "FROGGY Integration",
+  "description": "Connects Minecraft to the FROGGY Launcher overlay and stats bridge.",
+  "authors": ["FROGGY"],
+  "license": "Apache-2.0",
+  "environment": "client",
+  "entrypoints": {
+    "main": ["com.froggy.integration.FroggyIntegrationMod"]
+  },
+  "depends": {
+    "fabricloader": ">=0.15.0",
+    "minecraft": "*",
+    "fabric-api": "*"
+  }
+}
