@@ -1,0 +1,32 @@
+appId: com.froggy.launcher
+productName: FROGGY
+directories:
+  buildResources: resources
+  output: release
+files:
+  - out/**
+  - resources/**
+  - package.json
+asar: true
+asarUnpack:
+  - resources/**
+win:
+  executableName: FROGGY
+  target:
+    - nsis
+nsis:
+  artifactName: FROGGY-Setup-${version}.${ext}
+  shortcutName: FROGGY
+  uninstallDisplayName: FROGGY
+  createDesktopShortcut: always
+  createStartMenuShortcut: true
+mac:
+  target:
+    - dmg
+  category: public.app-category.games
+linux:
+  target:
+    - AppImage
+    - deb
+  category: Game
+  maintainer: FROGGY
