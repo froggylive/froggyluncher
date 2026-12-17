@@ -1,0 +1,21 @@
+<%- include('partials/head') %>
+<div class="page-head"><div><div class="eyebrow">ADMIN</div><h1>FROGGY Users</h1><p class="muted">Basic admin view. Protect this route with admin role and secure server access.</p></div></div>
+<div class="card">
+  <div class="table-wrap">
+    <table class="table">
+      <thead><tr><th>Display Name</th><th>Email</th><th>Role</th><th>Discord</th><th>Created</th></tr></thead>
+      <tbody>
+        <% users.forEach(u => { %>
+          <tr>
+            <td><%= u.display_name %></td>
+            <td><%= u.email %></td>
+            <td><%= u.role %></td>
+            <td><% if (u.discord_id) { %><span class="badge">CONNECTED</span> <span class="muted"><%= u.discord_username %></span><% } else { %><span class="badge muted-badge">NOT CONNECTED</span><% } %></td>
+            <td class="muted"><%= u.created_at %></td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+</div>
+<%- include('partials/foot') %>
