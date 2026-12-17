@@ -1,0 +1,15 @@
+<%- include('partials/head') %>
+<div class="card auth-card">
+  <div class="eyebrow">ACCOUNT</div>
+  <h1>Create FROGGY Account</h1>
+  <% if (error) { %><div class="notice error"><%= error %></div><% } %>
+  <form method="post" action="/register" class="form">
+    <input type="hidden" name="_csrf" value="<%= csrf %>"/>
+    <label>Display name<input class="input" name="displayName" required minlength="2" maxlength="32" /></label>
+    <label>Email<input class="input" name="email" type="email" required /></label>
+    <label>Password<input class="input" name="password" type="password" required minlength="8" /></label>
+    <button class="btn btn-primary" type="submit">Create Account</button>
+  </form>
+  <p class="muted">Already have an account? <a href="/login">Sign in</a>.</p>
+</div>
+<%- include('partials/foot') %>
